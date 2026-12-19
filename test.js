@@ -19,6 +19,29 @@ try {
       .first()
       .click();
   await p.waitForSelector("article");
+  const back = () => p.evaluate(() => window.yourCABack());
+  assert.equal(await back(), false);
+  await click("page1");
+  await click("page2");
+  await click("cat");
+  assert.equal(await back(), true);
+  assert.equal(await p.locator("dialog").isVisible(), false);
+  await back();
+  assert.equal(await p.textContent("main h1"), "Transactions");
+  await click("add");
+  await p.fill("[name=amount]", "85");
+  await p.locator("summary").first().click();
+  await back();
+  assert.equal(await p.locator("details[open]").count(), 0);
+  await click("custom");
+  await back();
+  assert.equal(await p.inputValue("[name=amount]"), "85");
+  await back();
+  await back();
+  await click("export");
+  await back();
+  assert.equal(await p.textContent("main h1 >> nth=0"), "Dashboard");
+  assert.equal(await back(), false);
   for (const width of [1280, 390, 320]) {
     await p.setViewportSize({ width, height: 844 });
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));

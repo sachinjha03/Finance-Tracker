@@ -589,6 +589,31 @@ async function download() {
     setTimeout(() => URL.revokeObjectURL(a.href), 30000);
   }
 }
+const screens = [];
+function navigate(next) {
+  if (next === 0) screens.length = 0;
+  else if (page !== next) {
+    screens.push({ page, filter, query, group, scroll: window.scrollY });
+  }
+  page = next;
+}
+window.yourCABack = () => {
+  if (modal.open) {
+    const picker = modal.querySelector("details[open]");
+    if (picker) picker.open = false;
+    else {
+      modal.close();
+      modal.back?.();
+    }
+    return true;
+  }
+  const previous = screens.pop();
+  if (!previous) return false;
+  ({ page, filter, query, group } = previous);
+  render();
+  window.scrollTo(0, previous.scroll);
+  return true;
+};
 document.onclick = (e) => {
   const action = e.target.closest("button")?.dataset.do;
   if (!action) return;
@@ -596,12 +621,12 @@ document.onclick = (e) => {
     n = +num;
   switch (op) {
     case "page":
-      page = n;
+      navigate(n);
       filter = -1;
       query = "";
       break;
     case "stat":
-      page = 1;
+      navigate(1);
       filter = n;
       break;
     case "mode":
@@ -667,7 +692,7 @@ document.onclick = (e) => {
         null,
       );
     case "export":
-      page = 4;
+      navigate(4);
       annual = yearly;
       reportYear = month.getFullYear();
       reportMonth = month.getMonth();

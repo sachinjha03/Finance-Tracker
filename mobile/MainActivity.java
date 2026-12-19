@@ -3,6 +3,9 @@ package app.emberwallet.finance;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Build;
+import android.widget.FrameLayout;
+import android.view.WindowInsets;
 import android.webkit.*;
 import android.widget.Toast;
 import android.util.Base64;
@@ -16,12 +19,28 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         view = new WebView(this);
         view.setBackgroundColor(0xff103f44);
-        view.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets.consumeSystemWindowInsets();
-        });
-        setContentView(view);
+        // WebView can draw through its own padding. Inset its parent instead.
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xff103f44);
+        frame.addView(view);
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(false);
+            frame.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets safe = insets.getInsets(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout()
+                    | WindowInsets.Type.ime());
+                v.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        } else {
+            frame.setFitsSystemWindows(true);
+        }
+        setContentView(frame);
+        frame.requestApplyInsets();
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
         WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -45,6 +64,18 @@ public final class MainActivity extends Activity {
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    @Override public void onBackPressed() {
+        handleBack();
+    }
+
+    private void handleBack() {
+        view.evaluateJavascript("window.yourCABack && window.yourCABack()", handled -> {
+            if ("false".equals(handled) && !isFinishing() && !isDestroyed()) {
+                moveTaskToBack(true);
+            }
+        });
     }
 
     public final class Export {

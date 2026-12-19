@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
- package="app.emberwallet.finance" android:versionCode="1" android:versionName="1.0.0">
+ package="app.emberwallet.finance" android:versionCode="2" android:versionName="1.0.1">
  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
- <application android:label="Your CA" android:icon="@drawable/ember_wallet"
+ <application android:enableOnBackInvokedCallback="true" android:label="Your CA" android:icon="@drawable/ember_wallet"
   android:theme="@android:style/Theme.Material.Light.NoActionBar"
   android:allowBackup="false" android:usesCleartextTraffic="false">
   <activity android:name=".MainActivity" android:exported="true"
