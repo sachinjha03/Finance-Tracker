@@ -1,6 +1,10 @@
-import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import {
+  CreditCard,
+  Banknote,
+  QrCode,
+  ChevronDown,
   createElement,
   Wallet,
   LayoutDashboard,
@@ -60,10 +64,14 @@ const icons = [
   Tag,
   Landmark,
   ShoppingBasket,
+  CreditCard,
+  Banknote,
+  QrCode,
+  Wallet,
 ];
 const icon = (i) => createElement(i).outerHTML;
 const types = ["Income", "Expense", "Investment"],
-  pages = ["Dashboard", "Transactions", "Categories"];
+  pages = ["Dashboard", "Transactions", "Categories", "Accounts"];
 const colors = [
   "#fa7849",
   "#449c91",
@@ -144,14 +152,30 @@ function initial() {
             ),
           ),
           note: "",
+          account: rows.length % 3,
           sample: true,
         });
       });
     }
   return { cats, rows };
 }
-const key = "ember-v1",
-  db = JSON.parse(localStorage.getItem(key) || "null") || initial();
+const key = "ember-v1";
+let db,
+  temporary = false;
+try {
+  db = JSON.parse(localStorage.getItem(key));
+} catch {
+  temporary = true;
+}
+db ??= initial();
+db.accounts ??= ["Card", "Cash", "UPI"].map((name, id) => ({
+  name,
+  id,
+  icon: id + 18,
+}));
+const accountName = (r) =>
+  db.accounts.find((a) => a.id === r.account)?.name || "Unassigned";
+
 const category = (id) => db.cats.find((c) => c.id === id);
 let page = 0,
   yearly = false,
@@ -178,7 +202,7 @@ function list() {
   const rows = current().filter(
     (r) =>
       (filter < 0 || category(r.cat).type === filter) &&
-      [category(r.cat).name, r.note]
+      [category(r.cat).name, r.note, accountName(r)]
         .join(" ")
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -189,7 +213,7 @@ function list() {
         const c = category(r.cat);
         return btn(
           "edit" + r.id,
-          `${catBadge(c)}<div>${esc(r.note || c.name)}<small>${r.note ? esc(c.name) + " · " : ""}${label(new Date(r.date + "T12:00"), { month: "short", day: "numeric" })}</small></div><strong class="t${c.type}">${["+", "−", "↗ "][c.type]}${show(r.amount)}</strong>`,
+          `${catBadge(c)}<div>${esc(r.note || c.name)}<small>${r.note ? esc(c.name) + " · " : ""}${label(new Date(r.date + "T12:00"), { month: "short", day: "numeric" })} · ${esc(accountName(r))}</small></div><strong class="t${c.type}">${["+", "−", "↗ "][c.type]}${show(r.amount)}</strong>`,
           "row",
           "Edit " + esc(c.name),
         );
@@ -226,36 +250,54 @@ function dashboard(rows) {
 <div class="grid">${breakdown(rows, totals[group])}<section><div class="between"><h2>Recent transactions</h2>${btn("page1", "View all " + icon(ChevronRight), "link")}</div>${list()}</section></div>`;
 }
 function render() {
-  app.innerHTML = `<aside><header><i>${icon(Wallet)}</i>Ember</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes][i]) + p, page === i ? "active" : "")).join("")}${btn("export", icon(Download) + "Export Excel")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
-<main><div class="between"><h1>${pages[page]}</h1>${btn(page === 2 ? "cat" : "add", icon(Plus) + (page === 2 ? "Add category" : "Add transaction"), "primary add")}</div>
+  app.innerHTML = `<aside><header><i>${icon(Wallet)}</i>Ember</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
+<main>${temporary ? '<p class="warning">Temporary session. Storage is blocked. Changes will disappear on reload.</p>' : ""}
+<div class="between heading"><h1>${pages[page] || "Export Excel"}</h1>
+${page === 0 ? btn("export", icon(Download), "export", "Export Excel") : ""}
+${page === 4 ? btn("page0", icon(ChevronLeft) + "Dashboard") : btn(["add", "add", "cat", "account"][page], icon(Plus) + (page === 3 ? "Add account" : page === 2 ? "Add category" : "Add transaction"), "primary add")}</div>
 ${
-  page === 2
-    ? tabs(types, group, "group") +
-      `<section>${db.cats
-        .filter((c) => c.type === group)
-        .map((c) =>
-          btn("rename" + c.id, catBadge(c) + esc(c.name) + icon(Pencil), "row"),
-        )
-        .join("")}</section>`
-    : `<div class="between controls">${tabs(["Monthly", "Yearly"], +yearly, "mode")}<div class="dates">${btn("prev", icon(ChevronLeft), "", "Previous period")}${btn("today", icon(CalendarDays) + (yearly ? month.getFullYear() : label(month, { month: "long", year: "numeric" })), "", "Current period")}${btn("next", icon(ChevronRight), "", "Next period")}</div></div>
-${page ? `<section><input id="search" placeholder="Search category or note" value="${esc(query)}">${tabs(["All", ...types], filter + 1, "filter")}<div id="rows">${list()}</div></section>` : dashboard(current())}`
+  page === 4
+    ? exportScreen()
+    : page === 3
+      ? `<section class="accounts">${db.accounts.map((c) => btn("bank" + c.id, catBadge(c) + esc(c.name) + icon(Pencil), "row")).join("")}</section>`
+      : page === 2
+        ? tabs(types, group, "group") +
+          `<section>${db.cats
+            .filter((c) => c.type === group)
+            .map((c) =>
+              btn(
+                "rename" + c.id,
+                catBadge(c) + esc(c.name) + icon(Pencil),
+                "row",
+              ),
+            )
+            .join("")}</section>`
+        : `<div class="between controls">${tabs(["Monthly", "Yearly"], +yearly, "mode")}<div class="dates">${btn("prev", icon(ChevronLeft), "", "Previous period")}${btn("today", icon(CalendarDays) + (yearly ? month.getFullYear() : label(month, { month: "long", year: "numeric" })), "", "Current period")}${btn("next", icon(ChevronRight), "", "Next period")}</div></div>
+${page ? `<section><input id="search" placeholder="Search category, account or note" value="${esc(query)}">${tabs(["All", ...types], filter + 1, "filter")}<div id="rows">${list()}</div></section>` : dashboard(current())}`
 }
 ${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "mobileClean") : ""}</main>`;
 }
 function popup(title, body, save) {
-  modal.innerHTML = `<div class="between"><h2>${title}</h2>${btn("close", icon(X), "", "Close")}</div><form>${body}<button class="primary">${save}</button></form>`;
+  modal.innerHTML = `<div class="between"><h2>${title}</h2>${btn("close", icon(X), "", "Close")}</div><form>${body}<button type="button" data-do="save" class="primary">${save}</button></form>`;
   modal.showModal();
+  modal.scrollTop = 0;
 }
 function commit() {
   try {
-    localStorage.setItem(key, JSON.stringify(db));
+    if (!temporary) localStorage.setItem(key, JSON.stringify(db));
   } catch {
-    alert("Storage unavailable. Change was not saved.");
-    location.reload();
-    return;
+    temporary = true;
   }
   modal.close();
   render();
+}
+function picker(field, title, options, value, add) {
+  const selected = options.find((x) => x.id === value) || options[0];
+  const item = (c) => catBadge(c) + esc(c.name);
+  return `<div class="picker"><div class="between">${title}${btn(add, "+ New " + title.toLowerCase(), "link")}</div>
+<input type="hidden" name="${field}" value="${selected.id}">
+<details name="pick"><summary><span>${item(selected)}</span>${icon(ChevronDown)}</summary>
+<div class="options">${options.map((c) => btn("pick" + c.id, item(c))).join("")}</div></details></div>`;
 }
 function transaction(r = {}, type = r.cat != null ? category(r.cat).type : 1) {
   const cats = db.cats.filter((c) => c.type === type);
@@ -264,7 +306,8 @@ function transaction(r = {}, type = r.cat != null ? category(r.cat).type : 1) {
     tabs(types, type, "type") +
       `
 <label>Amount (₹)<input required name="amount" type="number" inputmode="decimal" min="0.01" max="99999999999" step=".01" placeholder="0.00" value="${r.amount ? r.amount / 100 : ""}"></label>
-<label>Category<select name="cat">${cats.map((c) => `<option value="${c.id}" ${c.id === r.cat ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></label>${btn("custom", "+ New category", "link")}
+${picker("cat", "Category", cats, r.cat, "custom")}
+${picker("account", "Account", r.id != null && r.account == null ? [{ id: -1, name: "Unassigned", icon: 21 }, ...db.accounts] : db.accounts, r.account, "newbank")}
 <label>Date<input name="date" type="date" required min="1900-01-01" max="9999-12-31" value="${r.date || (today.startsWith(period()) ? today : date(month))}"></label>
 <label>Note<input name="note" maxlength="80" placeholder="Optional" value="${esc(r.note || "")}"></label>${r.id != null ? btn("delete", icon(Trash2) + "Delete transaction", "danger") : ""}`,
     "Save transaction",
@@ -275,9 +318,16 @@ function transaction(r = {}, type = r.cat != null ? category(r.cat).type : 1) {
     ...Object.fromEntries(new FormData(form)),
     amount: Math.round(form.amount.value * 100),
     cat: +form.cat.value,
+    account: form.account.value === "-1" ? null : +form.account.value,
   });
   modal.back = () => {};
   modal.change = (i) => transaction(read(), i);
+  modal.newbank = () => {
+    const draft = read();
+    categoryForm({}, null, (id) =>
+      transaction({ ...draft, account: id ?? draft.account }, type),
+    );
+  };
   modal.custom = () => {
     const draft = read();
     categoryForm({}, type, (id) =>
@@ -301,10 +351,13 @@ function transaction(r = {}, type = r.cat != null ? category(r.cat).type : 1) {
   };
 }
 function categoryForm(c = {}, type = group, back) {
+  const bank = type === null,
+    collection = bank ? "accounts" : "cats",
+    kind = bank ? "account" : "category";
   popup(
-    c.id == null ? "Add category" : "Edit category",
-    `<p>${types[type]}</p><label>Name<input name="titleText" required maxlength="28" value="${esc(c.name || "")}"></label><div class="choices">${icons.map((x, i) => `<label><input type="radio" name="symbol" value="${i}" ${i === (c.icon ?? 15) ? "checked" : ""}>${catBadge({ icon: i })}</label>`).join("")}</div>`,
-    "Save category",
+    (c.id == null ? "Add " : "Edit ") + kind,
+    `<p>${bank ? "Choose a name and icon" : types[type]}</p><label>Name<input name="titleText" required maxlength="28" value="${esc(c.name || "")}"></label><div class="choices">${(bank ? [18, 19, 20, 16, 21, 11] : icons.map((_, i) => i)).map((i) => `<label><input type="radio" name="symbol" value="${i}" ${i === (c.icon ?? (bank ? 16 : 15)) ? "checked" : ""}>${catBadge({ icon: i })}</label>`).join("")}</div>`,
+    "Save " + kind,
   );
   modal.back = back;
   modal.querySelector("form").onsubmit = (e) => {
@@ -313,24 +366,48 @@ function categoryForm(c = {}, type = group, back) {
       name = f.get("titleText").trim();
     if (
       !name ||
-      db.cats.some(
+      db[collection].some(
         (x) =>
-          x.type === type &&
+          (bank || x.type === type) &&
           x.id !== c.id &&
           x.name.toLowerCase() === name.toLowerCase(),
       )
     )
-      return alert("Enter a unique category name.");
+      return alert("Enter a unique " + kind + " name.");
     const id = c.id ?? Date.now();
-    db.cats = [
-      ...db.cats.filter((x) => x.id !== id),
+    db[collection] = [
+      ...db[collection].filter((x) => x.id !== id),
       { name, id, type, icon: +f.get("symbol") },
     ];
     commit();
     back?.(id);
   };
 }
+let reportYear, reportMonth, annual;
+function exportScreen() {
+  const years = [
+    ...new Set([
+      reportYear,
+      now.getFullYear(),
+      ...db.rows.map((r) => Number(r.date.slice(0, 4))),
+    ]),
+  ].sort((a, b) => b - a);
+  const count = reportRows().length;
+  return `<section class="accounts"><h2>Choose a period</h2>${tabs(["Monthly", "Yearly"], +annual, "scope")}
+<label>Year<select id="year">${years.map((y) => `<option ${y === reportYear ? "selected" : ""}>${y}</option>`).join("")}</select></label>
+${annual ? "" : `<label>Month<select id="month">${Array.from({ length: 12 }, (_, i) => `<option value="${i}" ${i === reportMonth ? "selected" : ""}>${label(new Date(2020, i, 1), { month: "long" })}</option>`).join("")}</select></label>`}
+<p>${count} transaction${count === 1 ? "" : "s"} · All accounts</p>
+${count ? btn("download", icon(Download) + "Download Excel", "primary") : "No transactions for this period."}</section>`;
+}
+const reportPeriod = () =>
+  String(reportYear) +
+  (annual ? "" : "-" + String(reportMonth + 1).padStart(2, "0"));
+const reportRows = () =>
+  db.rows.filter((r) => r.date.startsWith(reportPeriod()));
 async function download() {
+  const rows = reportRows(),
+    stamp = reportPeriod();
+
   const { default: Excel } = await import("exceljs");
   const book = new Excel.Workbook(),
     sheet = book.addWorksheet("Transactions");
@@ -341,8 +418,9 @@ async function download() {
     "Amount (INR)",
     "Note",
     "Sample",
-  ].map((header, i) => ({ header, width: [16, 18, 30, 20, 45, 12][i] }));
-  for (const r of db.rows) {
+    "Account",
+  ].map((header, i) => ({ header, width: [16, 18, 30, 20, 45, 12, 30][i] }));
+  for (const r of rows) {
     const c = category(r.cat);
     sheet.addRow([
       r.date,
@@ -351,13 +429,14 @@ async function download() {
       r.amount / 100,
       r.note,
       r.sample ? "Yes" : "No",
+      accountName(r),
     ]);
   }
   sheet.getRow(1).font = { bold: true };
   sheet.getColumn(4).numFmt = "#,##0.00";
-  sheet.autoFilter = "A1:F1";
+  sheet.autoFilter = "A1:G1";
   const data = await book.xlsx.writeBuffer(),
-    path = "Ember-" + today + ".xlsx";
+    path = "Ember-" + stamp + ".xlsx";
   if (Capacitor.isNativePlatform()) {
     const { uri } = await Filesystem.writeFile({
       directory: Directory.Cache,
@@ -440,7 +519,39 @@ document.onclick = (e) => {
       return;
     case "delete":
       return modal.remove();
+    case "save": {
+      const form = modal.querySelector("form");
+      if (form.reportValidity())
+        form.dispatchEvent(new Event("submit", { cancelable: true }));
+      return;
+    }
+    case "pick": {
+      const button = e.target.closest("button"),
+        picker = button.closest(".picker");
+      picker.querySelector("input").value = n;
+      picker.querySelector("span").innerHTML = button.innerHTML;
+      picker.querySelector("details").open = false;
+      return;
+    }
+    case "newbank":
+      return modal.newbank();
+    case "account":
+      return categoryForm({}, null);
+    case "bank":
+      return categoryForm(
+        db.accounts.find((a) => a.id === n),
+        null,
+      );
     case "export":
+      page = 4;
+      annual = yearly;
+      reportYear = month.getFullYear();
+      reportMonth = month.getMonth();
+      break;
+    case "scope":
+      annual = !!n;
+      break;
+    case "download":
       return download().catch((err) => alert(err.message));
   }
   render();
@@ -453,6 +564,14 @@ document.oninput = (e) => {
   }
 };
 document.onchange = (e) => {
+  if (e.target.id === "year") {
+    reportYear = +e.target.value;
+    render();
+  }
+  if (e.target.id === "month") {
+    reportMonth = +e.target.value;
+    render();
+  }
   if (e.target.id === "group") {
     group = +e.target.value;
     render();

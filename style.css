@@ -6,7 +6,7 @@ body {
   background: #f6f7f8;
   color: #192c30;
   font:
-    600 14px "Manrope Variable",
+    450 14px "Inter Variable",
     sans-serif;
 }
 button,
@@ -39,7 +39,7 @@ button {
   padding: 8px;
   justify-content: center;
   border-radius: 10px;
-  font-weight: 700;
+  font-weight: 500;
 }
 button:hover {
   background: #e9eeed;
@@ -60,7 +60,7 @@ aside {
 }
 header {
   font-size: 25px;
-  font-weight: 850;
+  font-weight: 600;
   letter-spacing: -1px;
   padding-left: 12px;
 }
@@ -118,7 +118,7 @@ h1,
 h2 {
   margin: 0;
   letter-spacing: -0.8px;
-  font-weight: 800;
+  font-weight: 600;
 }
 h1 {
   font-size: 29px;
@@ -501,5 +501,86 @@ form .primary {
   }
   h2 {
     font-size: 17px;
+  }
+}
+b,
+strong {
+  font-weight: 580;
+}
+.heading h1 {
+  margin-right: auto;
+}
+.export {
+  background: white;
+  border: 1px solid #dae1e2;
+}
+.accounts {
+  margin: 22px auto;
+  max-width: 600px;
+}
+.accounts p {
+  margin: 20px 0;
+}
+.warning {
+  background: #fff2d3;
+  color: #854721;
+  padding: 12px;
+}
+.picker {
+  margin-top: 10px;
+}
+summary,
+summary span,
+.options button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  overflow-wrap: anywhere;
+}
+summary {
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 7px 11px;
+  border: 1px solid #dae1e2;
+  border-radius: 10px;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.picker i {
+  height: 31px;
+  width: 31px;
+  border-radius: 9px;
+}
+.picker i svg {
+  width: 17px;
+}
+.options {
+  max-height: 190px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid #dae1e2;
+  border-radius: 10px;
+}
+.options button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+}
+details[open] summary {
+  border-color: #449c91;
+}
+@media (max-width: 390px) {
+  .heading {
+    gap: 4px;
+  }
+  .heading h1 {
+    font-size: 20px;
+  }
+  .add {
+    padding: 9px 6px;
+  }
+  .export {
+    padding: 6px;
   }
 }

@@ -25,10 +25,19 @@ try {
     await p.screenshot({ path: "/tmp/view" + width + ".png" });
   }
   await p.locator(".mobileClean").click();
+  await click("page3");
+  await click("account");
+  await p.fill("[name=titleText]", "Axis Bank");
+  await click("save");
+  await click("page0");
   for (let i = 0; i < 3; i++) {
     await click("add");
     await click("type" + i);
     await p.fill("[name=amount]", String([1000, 120, 300][i]));
+    if (i === 1) {
+      await p.locator("summary").last().click();
+      await p.locator(".options button").getByText("Axis Bank").click();
+    }
     await click("custom");
     await p.fill("[name=titleText]", "Test" + i);
     await p.click("form .primary");
@@ -41,14 +50,17 @@ try {
   await click("prev");
   assert.equal(await p.textContent("article h1"), "₹0");
   await click("next");
+  await click("export");
   const [file] = await Promise.all([
     p.waitForEvent("download"),
-    click("export"),
+    click("download"),
   ]);
   const book = new Excel.Workbook();
   await book.xlsx.readFile(await file.path());
   assert.equal(book.worksheets[0].rowCount, 4);
   assert.equal(book.worksheets[0].getCell("D2").value, 300);
+  assert.equal(book.worksheets[0].getCell("G3").value, "Axis Bank");
+  await click("page0");
   await p.locator(".row").first().click();
   await p.fill("[name=amount]", "200");
   await p.click("form .primary");
@@ -56,6 +68,43 @@ try {
   await p.locator(".row").first().click();
   await click("delete");
   assert.equal(await p.textContent("article h1"), "₹880");
+  await p.setViewportSize({ width: 390, height: 844 });
+  await click("add");
+  await p.fill("[name=amount]", "42.50");
+  await p.locator("summary").first().click();
+  await p.screenshot({ path: "/tmp/picker.png" });
+  await click("pick7");
+  await p.locator("summary").last().click();
+  await click("pick2");
+  await p.fill("[name=date]", "2020-03-04");
+  await click("save");
+  await p.reload();
+  await click("export");
+  await click("scope0");
+  await p.selectOption("#year", "2020");
+  await p.selectOption("#month", "2");
+  const [monthly] = await Promise.all([
+    p.waitForEvent("download"),
+    click("download"),
+  ]);
+  const m = new Excel.Workbook();
+  await m.xlsx.readFile(await monthly.path());
+  assert.equal(m.worksheets[0].rowCount, 2);
+  assert.equal(m.worksheets[0].getCell("G2").value, "UPI");
+  assert.equal(m.worksheets[0].getCell("D2").value, 42.5);
+  await p.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw Error("blocked");
+      },
+    }),
+  );
+  await p.reload();
+  await click("add");
+  await p.fill("[name=amount]", "55");
+  await click("save");
+  assert(await p.locator(".warning").isVisible());
+  assert.match(await p.locator(".row").first().innerText(), /55/);
   console.log("Offline checks passed");
 } finally {
   await browser.close();
