@@ -1,3 +1,39 @@
+import {
+  HandCoins,
+  BadgeIndianRupee,
+  Store,
+  Percent,
+  Trophy,
+  KeyRound,
+  FileCheck,
+  BanknoteArrowDown,
+  Fuel,
+  Bus,
+  TrainFront,
+  Bike,
+  Plug,
+  Wifi,
+  Smartphone,
+  Shirt,
+  Film,
+  Dumbbell,
+  Pill,
+  PawPrint,
+  Baby,
+  Wrench,
+  Coffee,
+  Droplets,
+  Scissors,
+  ShieldCheck,
+  PiggyBank,
+  Vault,
+  ChartNoAxesCombined,
+  Building2,
+  ScrollText,
+  Sprout,
+  Gem,
+  CalendarClock,
+} from "lucide";
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import {
@@ -45,6 +81,7 @@ import {
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
+// Stored icon IDs are positional. Append new entries to preserve existing records.
 const icons = [
   BriefcaseBusiness,
   Gift,
@@ -68,7 +105,108 @@ const icons = [
   Banknote,
   QrCode,
   Wallet,
+  HandCoins,
+  BadgeIndianRupee,
+  Store,
+  Percent,
+  Trophy,
+  KeyRound,
+  FileCheck,
+  BanknoteArrowDown,
+  Fuel,
+  Bus,
+  TrainFront,
+  Bike,
+  Plug,
+  Wifi,
+  Smartphone,
+  Shirt,
+  Film,
+  Dumbbell,
+  Pill,
+  PawPrint,
+  Baby,
+  Wrench,
+  Coffee,
+  Droplets,
+  Scissors,
+  ShieldCheck,
+  PiggyBank,
+  Vault,
+  ChartNoAxesCombined,
+  Building2,
+  ScrollText,
+  Sprout,
+  Gem,
+  CalendarClock,
 ];
+const iconNames = [
+  "Salary",
+  "Cashback",
+  "Freelance",
+  "Rent",
+  "Bills",
+  "Family",
+  "Shopping",
+  "Dining",
+  "Transport",
+  "Mutual funds",
+  "Stocks",
+  "Gold",
+  "Health",
+  "Education",
+  "Travel",
+  "Other",
+  "Deposits",
+  "Groceries",
+  "Card",
+  "Cash",
+  "UPI",
+  "Wallet",
+  "Commission",
+  "Bonus",
+  "Business",
+  "Interest",
+  "Awards",
+  "Rental income",
+  "Reimbursement",
+  "Payment received",
+  "Fuel",
+  "Bus",
+  "Train",
+  "Bike",
+  "Electricity",
+  "Internet",
+  "Mobile",
+  "Clothing",
+  "Movies",
+  "Fitness",
+  "Medicine",
+  "Pets",
+  "Childcare",
+  "Repairs",
+  "Coffee",
+  "Water",
+  "Personal care",
+  "Provident Fund (PF)",
+  "Retirement savings",
+  "Secure savings",
+  "Growth funds",
+  "Real estate",
+  "Bonds",
+  "Long-term savings",
+  "Precious stones",
+  "Recurring deposits",
+];
+const categoryIcons = [
+  [0, 1, 2, 19, 22, 23, 24, 25, 26, 27, 28, 29],
+  [
+    3, 4, 5, 6, 7, 8, 12, 13, 14, 17, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39,
+    40, 41, 42, 43, 44, 45, 46, 15,
+  ],
+  [47, 48, 49, 9, 10, 11, 16, 50, 51, 52, 53, 54, 55],
+];
+
 const icon = (i) => createElement(i).outerHTML;
 const types = ["Income", "Expense", "Investment"],
   pages = ["Dashboard", "Transactions", "Categories", "Accounts"];
@@ -168,6 +306,17 @@ try {
   temporary = true;
 }
 db ??= initial();
+if (!db.pfAdded) {
+  if (
+    !db.cats.some(
+      (c) =>
+        c.type === 2 &&
+        /^(pf|epf|provident fund|provident fund \(pf\))$/i.test(c.name),
+    )
+  )
+    db.cats.push({ name: "Provident Fund (PF)", type: 2, id: 18, icon: 47 });
+  db.pfAdded = true;
+}
 db.accounts ??= ["Card", "Cash", "UPI"].map((name, id) => ({
   name,
   id,
@@ -354,9 +503,12 @@ function categoryForm(c = {}, type = group, back) {
   const bank = type === null,
     collection = bank ? "accounts" : "cats",
     kind = bank ? "account" : "category";
+  const options = bank ? [18, 19, 20, 16, 21, 11] : [...categoryIcons[type]];
+  if (c.icon != null && !options.includes(c.icon)) options.push(c.icon);
+  const selected = c.icon ?? (bank ? 16 : options[0]);
   popup(
     (c.id == null ? "Add " : "Edit ") + kind,
-    `<p>${bank ? "Choose a name and icon" : types[type]}</p><label>Name<input name="titleText" required maxlength="28" value="${esc(c.name || "")}"></label><div class="choices">${(bank ? [18, 19, 20, 16, 21, 11] : icons.map((_, i) => i)).map((i) => `<label><input type="radio" name="symbol" value="${i}" ${i === (c.icon ?? (bank ? 16 : 15)) ? "checked" : ""}>${catBadge({ icon: i })}</label>`).join("")}</div>`,
+    `<p>${bank ? "Choose a name and icon" : types[type]}</p><label>Name<input name="titleText" required maxlength="28" value="${esc(c.name || "")}"></label><div class="choices">${options.map((i) => `<label title="${iconNames[i]}"><input aria-label="${iconNames[i]}" type="radio" name="symbol" value="${i}" ${i === selected ? "checked" : ""}>${catBadge({ icon: i })}</label>`).join("")}</div><p id="iconName">${iconNames[selected]}</p>`,
     "Save " + kind,
   );
   modal.back = back;
@@ -564,6 +716,8 @@ document.oninput = (e) => {
   }
 };
 document.onchange = (e) => {
+  if (e.target.name === "symbol")
+    document.querySelector("#iconName").textContent = iconNames[e.target.value];
   if (e.target.id === "year") {
     reportYear = +e.target.value;
     render();

@@ -38,7 +38,21 @@ try {
       await p.locator("summary").last().click();
       await p.locator(".options button").getByText("Axis Bank").click();
     }
+    if (i === 2)
+      assert.equal(
+        await p
+          .locator(".options")
+          .first()
+          .getByText("Provident Fund (PF)")
+          .count(),
+        1,
+      );
     await click("custom");
+    assert.equal(await p.locator(".choices svg").count(), [12, 28, 13][i]);
+    if (i === 2) {
+      await p.locator('.choices label[title="Provident Fund (PF)"]').click();
+      await p.screenshot({ path: "/tmp/pf.png" });
+    }
     await p.fill("[name=titleText]", "Test" + i);
     await p.click("form .primary");
     await p.click("form .primary");

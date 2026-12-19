@@ -584,3 +584,15 @@ details[open] summary {
     padding: 6px;
   }
 }
+.choices input:focus-visible + i {
+  outline: 3px solid #246860;
+}
+.choices label {
+  display: grid;
+  justify-items: center;
+}
+#iconName {
+  text-align: center;
+  margin: 16px 0;
+  color: #315858;
+}
