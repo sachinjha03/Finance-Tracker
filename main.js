@@ -83,7 +83,12 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 // Stored icon IDs are positional. Append new entries to preserve existing records.
-document.head.append(Object.assign(document.createElement("link"), {rel:"icon", href:brandIcon}));
+document.head.append(
+  Object.assign(document.createElement("link"), {
+    rel: "icon",
+    href: brandIcon,
+  }),
+);
 const icons = [
   BriefcaseBusiness,
   Gift,
@@ -265,39 +270,7 @@ function initial() {
     type: [0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 2, 1][id],
     icon: id,
   }));
-  const rows = [];
-  if (!Capacitor.isNativePlatform())
-    for (let m = 0; m < 12; m++) {
-      [
-        [0, 82000],
-        [3, 15000],
-        [9, 12000],
-        [4, 3200],
-        [8, 1450],
-        [10, 6000],
-        [6, 4800],
-        [17, 2860],
-        [2, 8500],
-        [7, 960],
-      ].forEach(([cat, value], i) => {
-        rows.unshift({
-          id: rows.length,
-          cat,
-          amount: value * 100 + m * i * 4700,
-          date: date(
-            new Date(
-              now.getFullYear(),
-              now.getMonth() - m,
-              Math.min(1 + i * 2, m ? 28 : now.getDate()),
-            ),
-          ),
-          note: "",
-          account: rows.length % 3,
-          sample: true,
-        });
-      });
-    }
-  return { cats, rows };
+  return { cats, rows: [] };
 }
 const key = "ember-v1";
 let db,
@@ -308,6 +281,7 @@ try {
   temporary = true;
 }
 db ??= initial();
+db.rows = db.rows.filter((r) => !r.sample);
 if (!db.pfAdded) {
   if (
     !db.cats.some(
@@ -401,7 +375,7 @@ function dashboard(rows) {
 <div class="grid">${breakdown(rows, totals[group])}<section><div class="between"><h2>Recent transactions</h2>${btn("page1", "View all " + icon(ChevronRight), "link")}</div>${list()}</section></div>`;
 }
 function render() {
-  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">Your CA</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
+  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">Your CA</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav></aside>
 <main>${temporary ? '<p class="warning">Temporary session. Storage is blocked. Changes will disappear on reload.</p>' : ""}
 <div class="between heading"><h1>${pages[page] || "Export Excel"}</h1>
 ${page === 0 ? btn("export", icon(Download), "export", "Export Excel") : ""}
@@ -426,7 +400,7 @@ ${
         : `<div class="between controls">${tabs(["Monthly", "Yearly"], +yearly, "mode")}<div class="dates">${btn("prev", icon(ChevronLeft), "", "Previous period")}${btn("today", icon(CalendarDays) + (yearly ? month.getFullYear() : label(month, { month: "long", year: "numeric" })), "", "Current period")}${btn("next", icon(ChevronRight), "", "Next period")}</div></div>
 ${page ? `<section><input id="search" placeholder="Search category, account or note" value="${esc(query)}">${tabs(["All", ...types], filter + 1, "filter")}<div id="rows">${list()}</div></section>` : dashboard(current())}`
 }
-${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "mobileClean") : ""}</main>`;
+</main>`;
 }
 function popup(title, body, save) {
   modal.innerHTML = `<div class="between"><h2>${title}</h2>${btn("close", icon(X), "", "Close")}</div><form>${body}<button type="button" data-do="save" class="primary">${save}</button></form>`;
@@ -493,7 +467,7 @@ ${picker("account", "Account", r.id != null && r.account == null ? [{ id: -1, na
   };
   form.onsubmit = (e) => {
     e.preventDefault();
-    const entry = { ...read(), id: r.id ?? Date.now(), sample: false };
+    const entry = { ...read(), id: r.id ?? Date.now() };
     db.rows = [entry, ...db.rows.filter((x) => x.id !== r.id)];
     month = new Date(entry.date.slice(0, 7) + "-01T12:00");
     filter = -1;
@@ -571,9 +545,8 @@ async function download() {
     "Category",
     "Amount (INR)",
     "Note",
-    "Sample",
     "Account",
-  ].map((header, i) => ({ header, width: [16, 18, 30, 20, 45, 12, 30][i] }));
+  ].map((header, i) => ({ header, width: [16, 18, 30, 20, 45, 30][i] }));
   for (const r of rows) {
     const c = category(r.cat);
     sheet.addRow([
@@ -582,16 +555,21 @@ async function download() {
       c.name,
       r.amount / 100,
       r.note,
-      r.sample ? "Yes" : "No",
       accountName(r),
     ]);
   }
   sheet.getRow(1).font = { bold: true };
   sheet.getColumn(4).numFmt = "#,##0.00";
-  sheet.autoFilter = "A1:G1";
+  sheet.autoFilter = "A1:F1";
   const data = await book.xlsx.writeBuffer(),
     path = "Your-CA-" + stamp + ".xlsx";
-  if (Capacitor.isNativePlatform()) {
+  if (window.YourCA?.saveExcel) {
+    const reader = new FileReader();
+    reader.onload = () =>
+      window.YourCA.saveExcel(path, reader.result.split(",")[1]);
+    reader.onerror = () => alert("Unable to prepare workbook");
+    reader.readAsDataURL(new Blob([data]));
+  } else if (Capacitor.isNativePlatform()) {
     const { uri } = await Filesystem.writeFile({
       directory: Directory.Cache,
       path,
@@ -617,14 +595,6 @@ document.onclick = (e) => {
   const [, op, num] = action.match(/^([a-z]+)(\d*)$/),
     n = +num;
   switch (op) {
-    case "clean":
-      if (
-        confirm("Remove all sample transactions? Your own entries will stay.")
-      ) {
-        db.rows = db.rows.filter((r) => !r.sample);
-        commit();
-      }
-      return;
     case "page":
       page = n;
       filter = -1;

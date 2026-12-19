@@ -10,7 +10,7 @@ try {
   p.on("pageerror", console.error);
   p.on("dialog", (d) => d.accept());
   await p.route("http://127.0.0.1:3000/", (r) =>
-    r.fulfill({ path: "dist/index.html" }),
+    r.fulfill({ path: process.env.TEST_HTML || "dist/index.html" }),
   );
   await p.goto("http://127.0.0.1:3000/");
   const click = (a) =>
@@ -24,7 +24,8 @@ try {
     assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
     await p.screenshot({ path: "/tmp/view" + width + ".png" });
   }
-  await p.locator(".mobileClean").click();
+  assert.equal(await p.textContent("article h1"), "₹0");
+  assert.equal(await p.locator(".row").count(), 0);
   await click("page3");
   await click("account");
   await p.fill("[name=titleText]", "Axis Bank");
@@ -73,7 +74,7 @@ try {
   await book.xlsx.readFile(await file.path());
   assert.equal(book.worksheets[0].rowCount, 4);
   assert.equal(book.worksheets[0].getCell("D2").value, 300);
-  assert.equal(book.worksheets[0].getCell("G3").value, "Axis Bank");
+  assert.equal(book.worksheets[0].getCell("F3").value, "Axis Bank");
   await click("page0");
   await p.locator(".row").first().click();
   await p.fill("[name=amount]", "200");
@@ -104,8 +105,22 @@ try {
   const m = new Excel.Workbook();
   await m.xlsx.readFile(await monthly.path());
   assert.equal(m.worksheets[0].rowCount, 2);
-  assert.equal(m.worksheets[0].getCell("G2").value, "UPI");
+  assert.equal(m.worksheets[0].getCell("F2").value, "UPI");
   assert.equal(m.worksheets[0].getCell("D2").value, 42.5);
+  await p.evaluate(() => {
+    window.YourCA = {
+      saveExcel: (name, data) => {
+        window.saved = { name, data };
+      },
+    };
+  });
+  await click("download");
+  await p.waitForFunction(() => window.saved);
+  const saved = await p.evaluate(() => window.saved);
+  assert.equal(saved.name, "Your-CA-2020-03.xlsx");
+  const nativeBook = new Excel.Workbook();
+  await nativeBook.xlsx.load(Buffer.from(saved.data, "base64"));
+  assert.equal(nativeBook.worksheets[0].getCell("F2").value, "UPI");
   await p.addInitScript(() =>
     Object.defineProperty(window, "localStorage", {
       get() {
