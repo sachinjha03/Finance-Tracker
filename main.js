@@ -1,3 +1,4 @@
+import brandIcon from "./wallet.svg?inline";
 import {
   HandCoins,
   BadgeIndianRupee,
@@ -82,6 +83,7 @@ import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
 // Stored icon IDs are positional. Append new entries to preserve existing records.
+document.head.append(Object.assign(document.createElement("link"), {rel:"icon", href:brandIcon}));
 const icons = [
   BriefcaseBusiness,
   Gift,
@@ -399,7 +401,7 @@ function dashboard(rows) {
 <div class="grid">${breakdown(rows, totals[group])}<section><div class="between"><h2>Recent transactions</h2>${btn("page1", "View all " + icon(ChevronRight), "link")}</div>${list()}</section></div>`;
 }
 function render() {
-  app.innerHTML = `<aside><header><i>${icon(Wallet)}</i>Ember</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
+  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">Ember</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
 <main>${temporary ? '<p class="warning">Temporary session. Storage is blocked. Changes will disappear on reload.</p>' : ""}
 <div class="between heading"><h1>${pages[page] || "Export Excel"}</h1>
 ${page === 0 ? btn("export", icon(Download), "export", "Export Excel") : ""}
