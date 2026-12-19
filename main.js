@@ -401,7 +401,7 @@ function dashboard(rows) {
 <div class="grid">${breakdown(rows, totals[group])}<section><div class="between"><h2>Recent transactions</h2>${btn("page1", "View all " + icon(ChevronRight), "link")}</div>${list()}</section></div>`;
 }
 function render() {
-  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">Ember</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
+  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">Your CA</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav>${db.rows.some((r) => r.sample) ? btn("clean", "Clear sample data", "clean") : ""}</aside>
 <main>${temporary ? '<p class="warning">Temporary session. Storage is blocked. Changes will disappear on reload.</p>' : ""}
 <div class="between heading"><h1>${pages[page] || "Export Excel"}</h1>
 ${page === 0 ? btn("export", icon(Download), "export", "Export Excel") : ""}
@@ -590,7 +590,7 @@ async function download() {
   sheet.getColumn(4).numFmt = "#,##0.00";
   sheet.autoFilter = "A1:G1";
   const data = await book.xlsx.writeBuffer(),
-    path = "Ember-" + stamp + ".xlsx";
+    path = "Your-CA-" + stamp + ".xlsx";
   if (Capacitor.isNativePlatform()) {
     const { uri } = await Filesystem.writeFile({
       directory: Directory.Cache,

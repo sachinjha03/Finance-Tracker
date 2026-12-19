@@ -1,4 +1,4 @@
-# Ember Wallet
+# Your CA
 
 Offline personal finance tracker in INR. Income adds to available funds. Expenses and investment contributions reduce them. The dashboard covers the selected month or calendar year. Select the download icon on Dashboard to export a month or year. Each row includes its account. Earlier entries without accounts remain unassigned until edited.
 

@@ -20,3 +20,13 @@ writeFileSync(
 ${paths.map(([, fill, stroke, width, d]) => `<path ${stroke ? `android:strokeColor="${stroke}" android:strokeWidth="${width}" android:strokeLineCap="round" android:strokeLineJoin="round"` : `android:fillColor="${fill}"`} android:pathData="${d}"/>`).join("\n")}
 </vector>`,
 );
+
+const strings = base + "res/values/strings.xml";
+const { appName } = JSON.parse(readFileSync("capacitor.config.json", "utf8"));
+writeFileSync(
+  strings,
+  readFileSync(strings, "utf8").replace(
+    /(<string name="(?:app_name|title_activity_main)">)[^<]*/g,
+    "$1" + appName,
+  ),
+);

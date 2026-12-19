@@ -596,3 +596,63 @@ details[open] summary {
   margin: 16px 0;
   color: #315858;
 }
+.launch {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 9vh;
+  background: radial-gradient(
+    ellipse at 50% 40%,
+    #19605e 0%,
+    #103f44 62%,
+    #103639
+  );
+  color: white;
+  font-size: 42px;
+  font-weight: 530;
+  letter-spacing: -1.8px;
+  animation: launch-out 0.3s ease 1.2s forwards;
+}
+.launch::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(25vh, 32vw);
+  background:
+    linear-gradient(#103f44, transparent 70%),
+    url("./hills.svg") right bottom/cover;
+}
+.launch img {
+  border-radius: 21%;
+  box-shadow:
+    0 12px 30px #04262842,
+    0 0 0 1px #ffffff19;
+  margin-bottom: 19px;
+}
+.launch span {
+  color: #ff8957;
+  font-weight: 620;
+}
+.launch small {
+  color: #c4e5db;
+  font-size: 15px;
+  letter-spacing: 1px;
+  font-weight: 400;
+  margin-top: 10px;
+}
+@keyframes launch-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .launch {
+    display: none;
+  }
+}
