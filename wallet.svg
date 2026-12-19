@@ -11,5 +11,5 @@
   <path fill="#E0F2ED" d="M19 69Q22 81 35 81H86Q83 87 75 87H30Q19 87 19 76Z"/>
   <path fill="#FF713E" d="M71 55H86Q91 55 91 60V70Q91 75 86 75H71A10 10 0 0 1 71 55Z"/>
   <path fill="#FFF9E9" d="M67 65A4 4 0 1 0 75 65A4 4 0 1 0 67 65Z"/>
-  <path fill="#18706B" d="M30 67H35V75H30ZM38 62H43V75H38ZM46 56H51V75H46Z"/>
+  <path fill="none" stroke="#1A9954" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M42 62.536V60a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V58a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3 M32 62a5 5 0 0 1 8 4 5 5 0 0 1-8-4 M33 74h14"/>
 </svg>
