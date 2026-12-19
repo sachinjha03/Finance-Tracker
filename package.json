@@ -1,0 +1,26 @@
+{
+  "name": "ember-wallet",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "android": "npm run build && (test -d android || cap add android) && cap sync android && node prepare-android.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/cli": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/share": "^9.0.2",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "exceljs": "^4.4.0",
+    "lucide": "^1.94.0",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}

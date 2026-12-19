@@ -1,0 +1,62 @@
+import { chromium } from "playwright-core";
+import Excel from "exceljs";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME || "/usr/bin/chromium",
+});
+try {
+  const p = await browser.newPage({ offline: true });
+  p.setDefaultTimeout(3000);
+  p.on("pageerror", console.error);
+  p.on("dialog", (d) => d.accept());
+  await p.route("http://127.0.0.1:3000/", (r) =>
+    r.fulfill({ path: "dist/index.html" }),
+  );
+  await p.goto("http://127.0.0.1:3000/");
+  const click = (a) =>
+    p
+      .locator('[data-do="' + a + '"]')
+      .first()
+      .click();
+  await p.waitForSelector("article");
+  for (const width of [1280, 390, 320]) {
+    await p.setViewportSize({ width, height: 844 });
+    assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await p.screenshot({ path: "/tmp/view" + width + ".png" });
+  }
+  await p.locator(".mobileClean").click();
+  for (let i = 0; i < 3; i++) {
+    await click("add");
+    await click("type" + i);
+    await p.fill("[name=amount]", String([1000, 120, 300][i]));
+    await click("custom");
+    await p.fill("[name=titleText]", "Test" + i);
+    await p.click("form .primary");
+    await p.click("form .primary");
+  }
+  await p.reload();
+  assert.equal(await p.textContent("article h1"), "₹580");
+  await click("mode1");
+  assert.equal(await p.textContent("article h1"), "₹580");
+  await click("prev");
+  assert.equal(await p.textContent("article h1"), "₹0");
+  await click("next");
+  const [file] = await Promise.all([
+    p.waitForEvent("download"),
+    click("export"),
+  ]);
+  const book = new Excel.Workbook();
+  await book.xlsx.readFile(await file.path());
+  assert.equal(book.worksheets[0].rowCount, 4);
+  assert.equal(book.worksheets[0].getCell("D2").value, 300);
+  await p.locator(".row").first().click();
+  await p.fill("[name=amount]", "200");
+  await p.click("form .primary");
+  assert.equal(await p.textContent("article h1"), "₹680");
+  await p.locator(".row").first().click();
+  await click("delete");
+  assert.equal(await p.textContent("article h1"), "₹880");
+  console.log("Offline checks passed");
+} finally {
+  await browser.close();
+}
