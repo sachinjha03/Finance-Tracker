@@ -9,21 +9,34 @@
 .confirmation .primary {
   background: #cf4936;
 }
-.pinpanel,
 .worth {
   max-width: 580px;
   margin: auto;
 }
+main.pin-screen {
+  padding: 0;
+  max-width: none;
+}
 .pinpanel {
+  --nav-space: 0px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  justify-content: center;
   background: radial-gradient(ellipse at 50% 5%, #24776d, #103f44 57%);
-  border-radius: 26px;
+
   color: white;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   padding: clamp(16px, 4vh, 42px) 12px;
-  box-shadow: 0 10px 35px #103f4422;
+  padding-top: calc(clamp(16px, 4vh, 42px) + env(safe-area-inset-top));
+  padding-bottom: calc(clamp(16px, 4vh, 42px) + var(--nav-space));
+}
+@media (max-width: 880px) {
+  .pinpanel {
+    --nav-space: calc(66px + env(safe-area-inset-bottom));
+  }
 }
 .security,
 .seal,
@@ -213,5 +226,23 @@
 @media (prefers-reduced-motion: reduce) {
   .pinpanel * {
     animation: none !important;
+  }
+}
+
+@media (max-height: 680px) {
+  .pinpanel .seal {
+    width: 54px;
+    height: 54px;
+    margin: 14px auto;
+  }
+  .pinpanel .dots {
+    margin: 4px 0 14px;
+  }
+  .pinpanel .pad {
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .pinpanel h1 {
+    margin: 4px 0;
   }
 }

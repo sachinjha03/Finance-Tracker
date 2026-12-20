@@ -35,6 +35,28 @@ try {
   };
   await go("page3");
   assert.equal(await p.isVisible(".launch"), false);
+  for (const [width, height] of [
+    [320, 568],
+    [430, 932],
+    [844, 390],
+    [390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    const box = await p.locator(".pinpanel").boundingBox();
+    assert.equal(box.x, 0);
+    assert.equal(box.y, 0);
+    assert.equal(box.width, width);
+    assert(box.height >= height);
+    await p.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    assert(
+      await p.evaluate(
+        () =>
+          document.querySelector(".pad").getBoundingClientRect().bottom <=
+          document.querySelector("nav").getBoundingClientRect().top,
+      ),
+    );
+    await p.evaluate(() => window.scrollTo(0, 0));
+  }
   await p.screenshot({ path: "/tmp/setup.png" });
   await pin("0234");
   await pin("0244");

@@ -431,6 +431,7 @@ ${page ? `<section><input id="search" placeholder="Search category, account or n
 }
 `
 } </main>`;
+  app.querySelector(".pinpanel")?.parentElement.classList.add("pin-screen");
 }
 function confirmDelete(title, message, remove) {
   const confirmation = document.createElement("dialog");
