@@ -1,0 +1,6 @@
+<resources>
+    <style name="MyCA" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowBackground">#103F44</item>
+    </style>
+</resources>

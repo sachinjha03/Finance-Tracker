@@ -1,0 +1,217 @@
+.systemSplash .launch {
+  display: none;
+}
+.confirmation p {
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 16px 0 24px;
+}
+.confirmation .primary {
+  background: #cf4936;
+}
+.pinpanel,
+.worth {
+  max-width: 580px;
+  margin: auto;
+}
+.pinpanel {
+  background: radial-gradient(ellipse at 50% 5%, #24776d, #103f44 57%);
+  border-radius: 26px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: clamp(16px, 4vh, 42px) 12px;
+  box-shadow: 0 10px 35px #103f4422;
+}
+.security,
+.seal,
+.dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.security {
+  color: #acf2ce;
+  letter-spacing: 2px;
+  font-size: 11px;
+  gap: 8px;
+  font-weight: 600;
+}
+.seal {
+  width: 76px;
+  height: 76px;
+  margin: clamp(12px, 3vh, 28px) auto;
+  border-radius: 50%;
+  background: #ff804d;
+  box-shadow:
+    0 0 0 9px #ffffff12,
+    0 0 0 18px #ffffff09;
+}
+.seal svg {
+  width: 34px;
+  height: 34px;
+}
+.pinpanel h1 {
+  font-size: 25px;
+  margin: 8px 0;
+}
+.pinpanel p,
+.pinpanel small {
+  color: #c5e3df;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.pinpanel small {
+  font-size: 12px;
+}
+.dots {
+  gap: 17px;
+  margin: 8px 0 24px;
+}
+.dots i {
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #aad5cb;
+  background: transparent;
+  transition: 0.15s;
+}
+.dots .filled {
+  background: #ff995e;
+  border-color: #ff995e;
+  animation: pop 0.19s ease-out;
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: min(270px, 95%);
+  margin-bottom: 22px;
+}
+.pad button {
+  background: #ffffff0e;
+  border: 1px solid #ffffff20;
+  border-radius: 17px;
+  font-size: 22px;
+  height: clamp(43px, 7vh, 64px);
+}
+.pad button:active {
+  background: #ffffff30;
+  transform: scale(0.94);
+}
+.pad button[aria-label] {
+  background: none;
+  border: 0;
+}
+.wrong .seal {
+  background: #dc5446;
+  animation: shake 0.4s;
+}
+.wrong p {
+  color: #ffbbab;
+}
+.success .seal {
+  animation: pop 0.45s;
+  background: #12aa80;
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-8px);
+  }
+  40%,
+  80% {
+    transform: translateX(8px);
+  }
+}
+@keyframes pop {
+  50% {
+    transform: scale(1.2);
+  }
+}
+.locknow {
+  color: #17685d;
+  background: #dbefe8;
+  padding: 10px 15px;
+}
+.worth article {
+  margin: 18px 0;
+  background-color: #103f44;
+  background-image:
+    linear-gradient(100deg, #103f44 5%, #103f44bf 57%, #103f4440),
+    url("./hills.svg");
+  overflow-wrap: anywhere;
+}
+.worth .sums {
+  gap: 25px;
+  margin-top: 18px;
+  align-items: start;
+}
+.worth .sums div {
+  display: block;
+  font-size: 12px;
+  min-width: 0;
+}
+.sums b {
+  color: white;
+  font-size: 16px;
+  margin-top: 4px;
+  display: block;
+}
+.worth .primary {
+  padding: 9px 13px;
+}
+.worth p {
+  text-align: center;
+  margin: 16px 0;
+}
+.worth .row {
+  font-size: 13px;
+  gap: 9px;
+}
+.worth .row > div:last-of-type {
+  text-align: right;
+  max-width: 42%;
+}
+.worth .row > svg {
+  margin: 0;
+}
+.share {
+  flex: 1;
+  min-width: 0;
+}
+.share div {
+  height: 5px;
+  margin-top: 7px;
+  border-radius: 6px;
+  background: #eef2f2;
+  overflow: hidden;
+}
+.share span {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+.worth .ring {
+  width: 185px;
+  height: 185px;
+}
+.worth .ring b {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+  text-align: center;
+  max-width: 135px;
+}
+@media (max-width: 430px) {
+  main > .tabs:has([data-do="categorytab3"]) button {
+    padding: 7px 2px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pinpanel * {
+    animation: none !important;
+  }
+}

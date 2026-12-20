@@ -78,7 +78,42 @@ public final class MainActivity extends Activity {
         });
     }
 
+    @Override protected void onPause() {
+        view.evaluateJavascript("window.lockVault?.()", null);
+        super.onPause();
+    }
+
     public final class Export {
+        @JavascriptInterface public void privateScreen(boolean enabled) {
+            runOnUiThread(() -> {
+                int flag = android.view.WindowManager.LayoutParams.FLAG_SECURE;
+                if (enabled) getWindow().addFlags(flag);
+                else getWindow().clearFlags(flag);
+            });
+        }
+
+        @JavascriptInterface public boolean systemSplash() { return Build.VERSION.SDK_INT >= 31; }
+
+        // Bind the PIN-derived encryption key to this app installation.
+        @JavascriptInterface public synchronized String deviceKey(String input) {
+            try {
+                String alias = "myca.networth";
+                java.security.KeyStore store = java.security.KeyStore.getInstance("AndroidKeyStore");
+                store.load(null);
+                if (!store.containsAlias(alias)) {
+                    javax.crypto.KeyGenerator gen = javax.crypto.KeyGenerator.getInstance("HmacSHA256", "AndroidKeyStore");
+                    gen.init(new android.security.keystore.KeyGenParameterSpec.Builder(alias,
+                        android.security.keystore.KeyProperties.PURPOSE_SIGN).build());
+                    gen.generateKey();
+                }
+                javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+                mac.init(store.getKey(alias, null));
+                return Base64.encodeToString(mac.doFinal(input.getBytes("UTF-8")), Base64.NO_WRAP);
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         @JavascriptInterface public void saveExcel(String filename, String content) {
             byte[] bytes = Base64.decode(content, Base64.DEFAULT);
             runOnUiThread(() -> {

@@ -1,4 +1,4 @@
-# Your CA
+# My CA
 
 Offline personal finance tracker in INR. Income adds to available funds. Expenses and investment contributions reduce them. The dashboard covers the selected month or calendar year. Select the download icon on Dashboard to export a month or year. Each row includes its account. Earlier entries without accounts remain unassigned until edited.
 
@@ -14,4 +14,12 @@ Icons by Lucide (ISC and MIT), Inter via Fontsource (OFL).
 
 The direct APK build uses mobile/MainActivity.java with the bundled web UI, no network permission and Android's document picker for Excel. Use JDK 21, Android SDK platform 35 and build tools 35.0.0. Set ANDROID_HOME, KEYSTORE (absolute path to your private release keystore) and STORE_PASSWORD securely. Run bash mobile/build.sh after npm ci. Keep signing material outside Git. Use the same key and increment versionCode for updates.
 
-To verify the packaged UI, extract assets/index.html from Your-CA.apk and run TEST_HTML=/path/to/extracted/index.html node test.js. This simulates the native export bridge. Verify installation, keyboard, persistence and document saving on Android before distribution.
+To verify the packaged UI, extract assets/index.html from My-CA.apk and run TEST_HTML=/path/to/extracted/index.html node test.js. This simulates the native export bridge. Verify installation, keyboard, persistence and document saving on Android before distribution.
+
+## My CA 1.1
+
+Android 12+ uses the system splash with the wallet drawable. Older versions use the in-app splash. The existing application ID and local storage origin are retained for upgrades.
+
+Open Categories → Accounts for payment accounts. Net worth uses manual balances independent of transactions and exports. On Android the PIN is processed with an installation-specific Android Keystore HMAC key before PBKDF2 and AES-GCM encryption. A four-digit PIN has limited entropy. There is no PIN recovery. Clearing storage or uninstalling destroys access. The lock protects the net worth panel only.
+
+Run node vault.test.js after building to test the PIN and balance flows. These browser tests simulate Android bridge calls and do not exercise Android Keystore hardware or native startup.

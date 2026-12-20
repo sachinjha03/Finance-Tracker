@@ -49,7 +49,8 @@ try {
   }
   assert.equal(await p.textContent("article h1"), "₹0");
   assert.equal(await p.locator(".row").count(), 0);
-  await click("page3");
+  await click("page2");
+  await click("categorytab3");
   await click("account");
   await p.fill("[name=titleText]", "Axis Bank");
   await click("save");
@@ -105,6 +106,7 @@ try {
   assert.equal(await p.textContent("article h1"), "₹680");
   await p.locator(".row").first().click();
   await click("delete");
+  await p.click("[data-confirm]");
   assert.equal(await p.textContent("article h1"), "₹880");
   await p.setViewportSize({ width: 390, height: 844 });
   await click("add");
@@ -140,7 +142,7 @@ try {
   await click("download");
   await p.waitForFunction(() => window.saved);
   const saved = await p.evaluate(() => window.saved);
-  assert.equal(saved.name, "Your-CA-2020-03.xlsx");
+  assert.equal(saved.name, "My-CA-2020-03.xlsx");
   const nativeBook = new Excel.Workbook();
   await nativeBook.xlsx.load(Buffer.from(saved.data, "base64"));
   assert.equal(nativeBook.worksheets[0].getCell("F2").value, "UPI");

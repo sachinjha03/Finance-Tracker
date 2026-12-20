@@ -1,3 +1,5 @@
+import { LockKeyhole } from "lucide";
+import { createVault } from "./vault.js";
 import brandIcon from "./wallet.svg?inline";
 import {
   HandCoins,
@@ -216,7 +218,7 @@ const categoryIcons = [
 
 const icon = (i) => createElement(i).outerHTML;
 const types = ["Income", "Expense", "Investment"],
-  pages = ["Dashboard", "Transactions", "Categories", "Accounts"];
+  pages = ["Dashboard", "Transactions", "Categories", "Net worth"];
 const colors = [
   "#fa7849",
   "#449c91",
@@ -374,33 +376,75 @@ function dashboard(rows) {
 <div class="stats">${types.map((t, i) => btn("stat" + i, badge([ArrowDownLeft, ArrowUpRight, TrendingUp][i], ["#159477", "#ed663f", "#7264c4"][i]) + `<div>${t}<b>${show(totals[i])}</b></div>`)).join("")}</div>
 <div class="grid">${breakdown(rows, totals[group])}<section><div class="between"><h2>Recent transactions</h2>${btn("page1", "View all " + icon(ChevronRight), "link")}</div>${list()}</section></div>`;
 }
+let accounts = false;
+const vault = createVault({
+  btn,
+  icon,
+  catBadge,
+  esc,
+  money,
+  modal,
+  popup,
+  render,
+  confirmDelete,
+  active: () => page === 3,
+});
+window.lockVault = () => {
+  if (page === 3) {
+    vault.lock();
+    render();
+  }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) window.lockVault();
+});
 function render() {
-  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">Your CA</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, Wallet][i]) + p, page === i ? "active" : "")).join("")}</nav></aside>
+  window.YourCA?.privateScreen?.(page === 3);
+  app.innerHTML = `<aside><header><img src="${brandIcon}" width="42" height="42" alt="">My CA</header><nav>${pages.map((p, i) => btn("page" + i, icon([LayoutDashboard, ArrowLeftRight, Shapes, LockKeyhole][i]) + p, page === i ? "active" : "")).join("")}</nav></aside>
 <main>${temporary ? '<p class="warning">Temporary session. Storage is blocked. Changes will disappear on reload.</p>' : ""}
+${
+  page === 3
+    ? vault.screen()
+    : `
 <div class="between heading"><h1>${pages[page] || "Export Excel"}</h1>
 ${page === 0 ? btn("export", icon(Download), "export", "Export Excel") : ""}
-${page === 4 ? btn("page0", icon(ChevronLeft) + "Dashboard") : btn(["add", "add", "cat", "account"][page], icon(Plus) + (page === 3 ? "Add account" : page === 2 ? "Add category" : "Add transaction"), "primary add")}</div>
+${page === 4 ? btn("page0", icon(ChevronLeft) + "Dashboard") : btn(page === 2 ? (accounts ? "account" : "cat") : "add", icon(Plus) + (page === 2 ? (accounts ? "Add account" : "Add category") : "Add transaction"), "primary add")}</div>
 ${
   page === 4
     ? exportScreen()
-    : page === 3
-      ? `<section class="accounts">${db.accounts.map((c) => btn("bank" + c.id, catBadge(c) + esc(c.name) + icon(Pencil), "row")).join("")}</section>`
-      : page === 2
-        ? tabs(types, group, "group") +
-          `<section>${db.cats
-            .filter((c) => c.type === group)
-            .map((c) =>
-              btn(
-                "rename" + c.id,
-                catBadge(c) + esc(c.name) + icon(Pencil),
-                "row",
-              ),
-            )
-            .join("")}</section>`
-        : `<div class="between controls">${tabs(["Monthly", "Yearly"], +yearly, "mode")}<div class="dates">${btn("prev", icon(ChevronLeft), "", "Previous period")}${btn("today", icon(CalendarDays) + (yearly ? month.getFullYear() : label(month, { month: "long", year: "numeric" })), "", "Current period")}${btn("next", icon(ChevronRight), "", "Next period")}</div></div>
+    : page === 2
+      ? tabs([...types, "Accounts"], accounts ? 3 : group, "categorytab") +
+        (accounts
+          ? `<section>${db.accounts.map((c) => btn("bank" + c.id, catBadge(c) + esc(c.name) + icon(Pencil), "row")).join("")}</section>`
+          : `<section>${db.cats
+              .filter((c) => c.type === group)
+              .map((c) =>
+                btn(
+                  "rename" + c.id,
+                  catBadge(c) + esc(c.name) + icon(Pencil),
+                  "row",
+                ),
+              )
+              .join("")}</section>`)
+      : `<div class="between controls">${tabs(["Monthly", "Yearly"], +yearly, "mode")}<div class="dates">${btn("prev", icon(ChevronLeft), "", "Previous period")}${btn("today", icon(CalendarDays) + (yearly ? month.getFullYear() : label(month, { month: "long", year: "numeric" })), "", "Current period")}${btn("next", icon(ChevronRight), "", "Next period")}</div></div>
 ${page ? `<section><input id="search" placeholder="Search category, account or note" value="${esc(query)}">${tabs(["All", ...types], filter + 1, "filter")}<div id="rows">${list()}</div></section>` : dashboard(current())}`
 }
-</main>`;
+`
+} </main>`;
+}
+function confirmDelete(title, message, remove) {
+  const confirmation = document.createElement("dialog");
+  confirmation.className = "confirmation";
+  confirmation.innerHTML = `<h2>${title}</h2><p>${message}</p><div class="between"><button data-cancel>Cancel</button><button class="primary" data-confirm>Delete</button></div>`;
+  document.body.append(confirmation);
+  confirmation.onclose = () => confirmation.remove();
+  confirmation.querySelector("[data-cancel]").onclick = () =>
+    confirmation.close();
+  confirmation.querySelector("[data-confirm]").onclick = () => {
+    confirmation.close();
+    remove();
+  };
+  confirmation.showModal();
 }
 function popup(title, body, save) {
   modal.innerHTML = `<div class="between"><h2>${title}</h2>${btn("close", icon(X), "", "Close")}</div><form>${body}<button type="button" data-do="save" class="primary">${save}</button></form>`;
@@ -460,10 +504,14 @@ ${picker("account", "Account", r.id != null && r.account == null ? [{ id: -1, na
     );
   };
   modal.remove = () => {
-    if (confirm("Delete this transaction?")) {
-      db.rows = db.rows.filter((x) => x.id !== r.id);
-      commit();
-    }
+    confirmDelete(
+      "Delete transaction?",
+      "This entry will be permanently removed from your records.",
+      () => {
+        db.rows = db.rows.filter((x) => x.id !== r.id);
+        commit();
+      },
+    );
   };
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -562,7 +610,7 @@ async function download() {
   sheet.getColumn(4).numFmt = "#,##0.00";
   sheet.autoFilter = "A1:F1";
   const data = await book.xlsx.writeBuffer(),
-    path = "Your-CA-" + stamp + ".xlsx";
+    path = "My-CA-" + stamp + ".xlsx";
   if (window.YourCA?.saveExcel) {
     const reader = new FileReader();
     reader.onload = () =>
@@ -591,6 +639,7 @@ async function download() {
 }
 const screens = [];
 function navigate(next) {
+  if (page === 3 && next !== 3) vault.lock();
   if (next === 0) screens.length = 0;
   else if (page !== next) {
     screens.push({ page, filter, query, group, scroll: window.scrollY });
@@ -598,6 +647,12 @@ function navigate(next) {
   page = next;
 }
 window.yourCABack = () => {
+  const question = document.querySelector("dialog.confirmation[open]");
+  if (question) {
+    question.close();
+    return true;
+  }
+  if (page === 3 && vault.back()) return true;
   if (modal.open) {
     const picker = modal.querySelector("details[open]");
     if (picker) picker.open = false;
@@ -620,6 +675,10 @@ document.onclick = (e) => {
   const [, op, num] = action.match(/^([a-z]+)(\d*)$/),
     n = +num;
   switch (op) {
+    case "categorytab":
+      accounts = n === 3;
+      if (!accounts) group = n;
+      break;
     case "page":
       navigate(n);
       filter = -1;

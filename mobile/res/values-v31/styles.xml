@@ -1,0 +1,7 @@
+<resources>
+    <style name="MyCA" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#103F44</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ember_wallet</item>
+        <item name="android:windowBackground">#103F44</item>
+    </style>
+</resources>

@@ -6,12 +6,16 @@
       name="viewport"
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
-    <title>Your CA</title>
+    <title>My CA</title>
   </head>
   <body>
+    <script>
+      if (window.YourCA?.systemSplash?.())
+        document.documentElement.classList.add("systemSplash");
+    </script>
     <div class="launch" aria-hidden="true">
       <img src="./wallet.svg" alt="" width="112" height="112" />
-      <div>Your <span>CA</span></div>
+      <div>My <span>CA</span></div>
       <small>Track. Save. Grow.</small>
     </div>
     <div id="app"></div>
