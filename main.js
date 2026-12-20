@@ -390,10 +390,8 @@ const vault = createVault({
   active: () => page === 3,
 });
 window.lockVault = () => {
-  if (page === 3) {
-    vault.lock();
-    render();
-  }
+  vault.lock();
+  if (page === 3) render();
 };
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) window.lockVault();
@@ -640,7 +638,7 @@ async function download() {
 }
 const screens = [];
 function navigate(next) {
-  if (page === 3 && next !== 3) vault.lock();
+  if (page === 3 && next !== 3) vault.leave();
   if (next === 0) screens.length = 0;
   else if (page !== next) {
     screens.push({ page, filter, query, group, scroll: window.scrollY });

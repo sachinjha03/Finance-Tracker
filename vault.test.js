@@ -101,6 +101,33 @@ try {
   await balance("₹5,40,000");
   await go("page2");
   await go("page3");
+  await balance("₹5,40,000");
+  await p.evaluate(() => window.yourCABack());
+  await go("page3");
+  await balance("₹5,40,000");
+  await hit("lock");
+  assert(await p.isVisible(".pinpanel"));
+  assert.equal(
+    await p
+      .locator(".seal")
+      .evaluate(
+        (el) => getComputedStyle(el, "::after").animationIterationCount,
+      ),
+    "infinite",
+  );
+  await pin("0234");
+  await balance("₹5,40,000");
+  await go("page0");
+  await go("add");
+  await p.evaluate(() => window.lockVault());
+  assert(await p.isVisible("dialog"));
+  await go("close");
+  await go("page3");
+  assert(await p.isVisible(".pinpanel"));
+  await pin("0234");
+  await balance("₹5,40,000");
+  await p.reload();
+  await go("page3");
   assert(await p.isVisible(".pinpanel"));
   console.log("Vault checks passed");
 } finally {

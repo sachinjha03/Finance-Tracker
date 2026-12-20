@@ -96,10 +96,14 @@ export function createVault({
     key = items = salt = null;
     first = digits = state = message = "";
     busy = side = false;
+    if (!active()) return;
     document.querySelector("dialog.confirmation[open]")?.close();
     modal.close();
     modal.replaceChildren();
     modal.back = modal.remove = null;
+  }
+  function leave() {
+    if (!items) lock();
   }
   function back() {
     if (modal.open) {
@@ -112,7 +116,7 @@ export function createVault({
       render();
       return true;
     }
-    lock();
+    leave();
     return false;
   }
   function screen() {
@@ -141,7 +145,7 @@ export function createVault({
    <div class="dots">${[0, 1, 2, 3].map((i) => `<i class="${i < digits.length ? "filled" : ""}"></i>`).join("")}</div>
    <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => action(n, n)).join("")}
    ${first ? action("restart", icon(ArrowLeft), "", "Start over") : "<span></span>"}${action(0, 0)}${action("erase", icon(Delete), "", "Erase digit")}</div>
-   <small>${saved ? "Locks automatically when you leave." : "Keep this PIN safe. It cannot be recovered."}</small></div>`;
+   <small>${saved ? "Locks when you minimise or close My CA." : "Keep this PIN safe. It cannot be recovered."}</small></div>`;
   }
   async function type(n) {
     if (busy) return;
@@ -378,5 +382,5 @@ export function createVault({
       type(e.key === "Backspace" ? "erase" : e.key);
     }
   });
-  return { screen, lock, back };
+  return { screen, lock, leave, back };
 }

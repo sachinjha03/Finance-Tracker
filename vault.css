@@ -58,9 +58,39 @@ main.pin-screen {
   margin: clamp(12px, 3vh, 28px) auto;
   border-radius: 50%;
   background: #ff804d;
-  box-shadow:
-    0 0 0 9px #ffffff12,
-    0 0 0 18px #ffffff09;
+  position: relative;
+}
+.seal::before,
+.seal::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 10px #ffffff22;
+  animation: lock-ripple 1.8s ease-out infinite;
+}
+.seal::after {
+  animation-delay: -0.9s;
+}
+@keyframes lock-ripple {
+  from {
+    opacity: 1;
+    box-shadow: 0 0 0 0 #ffffff40;
+  }
+  to {
+    opacity: 0;
+    box-shadow: 0 0 0 24px #ffffff40;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seal::before,
+  .seal::after {
+    animation: none;
+  }
+  .seal::after {
+    box-shadow: 0 0 0 18px #ffffff09;
+  }
 }
 .seal svg {
   width: 34px;

@@ -78,9 +78,9 @@ public final class MainActivity extends Activity {
         });
     }
 
-    @Override protected void onPause() {
+    @Override protected void onStop() {
         view.evaluateJavascript("window.lockVault?.()", null);
-        super.onPause();
+        super.onStop();
     }
 
     public final class Export {
